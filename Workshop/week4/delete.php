@@ -1,0 +1,87 @@
+<?php
+require __DIR__ . '/connect.php';
+require __DIR__ . '/functions.php';
+
+$id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
+
+if ($id === false || $id < 1) {
+    header('Location: index.php');
+    exit;
+}
+
+$stmt = $pdo->prepare(
+    'SELECT CourseID, CourseName FROM WSP_Course
+     WHERE CourseID = :id'
+);
+
+$stmt->execute(['id' => $id]);
+$course = $stmt->fetch();
+
+if (!$course) {
+    exit('Record not found.');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $stmt = $pdo->prepare(
+        'DELETE FROM WSP_Course WHERE CourseID = :id'
+    );
+
+    $stmt->execute(['id' => $id]);
+
+    header('Location: index.php');
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Course - Stummy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav>
+        <a href="index.php" class="logo">Stummy</a>
+
+        <ul class="nav-links">
+            <li><a href="index.php">Home</a></li>
+            <li><a href="add.php">Add Course</a></li>
+        </ul>
+    </nav>
+</header>
+
+<hr>
+
+<main>
+
+    <h2>Delete Course</h2>
+
+    <br>
+
+    <p>
+        Are you sure you want to delete
+        <strong>
+            <?= htmlspecialchars($course['CourseName'] ?? '') ?>
+        </strong>?
+    </p>
+
+    <br>
+
+    <form method="post">
+
+        <button type="submit">Yes, Delete</button>
+
+        <a href="index.php">Cancel</a>
+
+    </form>
+
+</main>
+
+</body>
+</html>
